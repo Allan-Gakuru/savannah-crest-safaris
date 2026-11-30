@@ -45,8 +45,10 @@ add_filter( 'wp_robots', __NAMESPACE__ . '\robots' );
 add_filter( 'document_title_parts', __NAMESPACE__ . '\destination_document_title' );
 add_filter( 'wpseo_metadesc', __NAMESPACE__ . '\destination_meta_description' );
 add_action( 'wp_head', __NAMESPACE__ . '\destination_core_meta' );
+add_action( 'wp_sitemaps_init', __NAMESPACE__ . '\register_archive_sitemap' );
 add_filter( 'wp_sitemaps_taxonomies_query_args', __NAMESPACE__ . '\term_sitemap', 10, 2 );
-add_filter( 'wp_sitemaps_posts_query_args', __NAMESPACE__ . '\page_sitemap', 10, 2 );
+add_filter( 'wp_sitemaps_posts_query_args', __NAMESPACE__ . '\post_sitemap', 10, 2 );
+add_filter( 'wp_sitemaps_users_query_args', __NAMESPACE__ . '\author_sitemap' );
 add_filter( 'wpseo_robots_array', __NAMESPACE__ . '\robots' );
 add_filter( 'wpseo_canonical', static function ( $canonical ) {
 	return is_post_type_archive( SAFARI ) && has_catalogue_request() ? false : $canonical;

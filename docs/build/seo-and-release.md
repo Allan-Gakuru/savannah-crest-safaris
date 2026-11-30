@@ -5,6 +5,7 @@
 | URL class | Expected treatment |
 | --- | --- |
 | Home, published tours, main catalogue and substantive guides | HTTP 200, indexable, descriptive metadata and self-canonical. Include canonical content in sitemap. |
+| WordPress starter content | Exclude Hello world and Sample Page from the sitemap. Omit blog categories and author archives that only contain the starter post. |
 | Ready destination and experience hubs | HTTP 200, self-canonical and indexable only when editorially ready. Include in nav where relevant, in sitemap and in contextual internal links. |
 | Clean catalogue pagination | HTTP 200 and self-canonical for valid pages, real sequential links. Do not canonicalize later pages to page 1. Sitemap can list the root archive without page-number variants. |
 | Active filter/sort URLs and native search results | Keep usable, `noindex, follow`, outside sitemap. For filter subsets, avoid canonicalizing distinct result sets to the unfiltered archive. No automatic links generating combinations. |
@@ -22,6 +23,8 @@ Keep pages with `noindex` crawlable so the directive can be seen. If parameter c
 3. Ensure real links from hubs to trips, trips to stays and destinations, and guides to tours. Use a consistent visible breadcrumb path with meaningful landmarks. Emit a single supported `BreadcrumbList` and accurate site organization information. Use article markup where supported for guides. Treat FAQs as reader content. Require an eligibility review and visible claim match before adding price, self-serving ratings, or product schema. [Google on links](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) · [Breadcrumb guidance](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 4. Use native WordPress responsive image markup with explicit dimensions. Load the intended hero promptly and lazy-load supporting galleries/media. Keep third-party scripts out of the critical path, select a static hero and few font files, and verify visible content without JS. Target field LCP ≤ 2.5 s, INP ≤ 200 ms and CLS ≤ 0.1 at the 75th percentile when sufficient field data exists. Run mobile lab checks on the hosted website after cPanel deployment. [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals).
 5. Keep drafts and test content out of navigation and sitemaps, and use authenticated previews for unfinished pages. Allow indexing of approved public routes when the owner releases them. Confirm HTTP status, canonical host, robots and sitemap on the hosted URL after deployment. Submit the sitemap in the verified Search Console property.
+
+The built-in WordPress sitemap index is `/wp-sitemap.xml`. It links to `/wp-sitemap-archives-1.xml`, which lists the main Safaris catalogue. Check the index after deployment and verify that the individual tour sitemap still includes all published safaris.
 
 ## Repository checks before pushing
 

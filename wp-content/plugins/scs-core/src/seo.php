@@ -3,6 +3,32 @@ namespace SavannahCrest\Core;
 
 defined( 'ABSPATH' ) || exit;
 
+const STARTER_POST_SLUG = 'hello-world';
+const SITEMAP_POST_EXCLUSIONS = array(
+	'page' => array( PLANNER_SLUG, ENQUIRY_SLUG, 'thank-you', 'sample-page' ),
+	'post' => array( STARTER_POST_SLUG ),
+);
+
+function register_archive_sitemap(): void {
+	$provider = new class extends \WP_Sitemaps_Provider {
+		protected $name = 'archives';
+		protected $object_type = 'archive';
+
+		public function get_url_list( $page_num, $object_subtype = '' ): array {
+			if ( 1 !== (int) $page_num || '' !== $object_subtype ) {
+				return array();
+			}
+			$url = catalogue_url();
+			return $url ? array( array( 'loc' => $url ) ) : array();
+		}
+
+		public function get_max_num_pages( $object_subtype = '' ): int {
+			return count( $this->get_url_list( 1, $object_subtype ) );
+		}
+	};
+	wp_register_sitemap_provider( 'archives', $provider );
+}
+
 function queried_destination_guide(): array {
 	if ( ! is_tax( DESTINATION ) ) {
 		return array();
@@ -66,6 +92,19 @@ function robots( array $rules ): array {
 }
 
 function term_sitemap( array $args, string $taxonomy ): array {
+	if ( 'category' === $taxonomy ) {
+		$starter = starter_blog_post();
+		if ( $starter ) {
+			$excluded = ids( $args['exclude'] ?? array() );
+			foreach ( get_the_category( (int) $starter->ID ) as $category ) {
+				if ( 1 === (int) $category->count ) {
+					$excluded[] = $category->term_id;
+				}
+			}
+			$args['exclude'] = array_unique( $excluded );
+		}
+		return $args;
+	}
 	if ( ! in_array( $taxonomy, array( DESTINATION, EXPERIENCE ), true ) ) {
 		return $args;
 	}
@@ -81,18 +120,36 @@ function term_sitemap( array $args, string $taxonomy ): array {
 	return $args;
 }
 
-function page_sitemap( array $args, string $post_type ): array {
-	if ( 'page' !== $post_type ) {
+function post_sitemap( array $args, string $post_type ): array {
+	$slugs = SITEMAP_POST_EXCLUSIONS[ $post_type ] ?? array();
+	if ( ! $slugs ) {
 		return $args;
 	}
 	$excluded = ids( $args['post__not_in'] ?? array() );
-	foreach ( array( PLANNER_SLUG, ENQUIRY_SLUG, 'thank-you' ) as $slug ) {
-		$page = get_page_by_path( $slug );
-		if ( $page instanceof \WP_Post ) {
-			$excluded[] = $page->ID;
+	foreach ( $slugs as $slug ) {
+		$post = get_page_by_path( $slug, OBJECT, array( $post_type ) );
+		if ( $post instanceof \WP_Post ) {
+			$excluded[] = $post->ID;
 		}
 	}
 	$args['post__not_in'] = array_unique( $excluded );
+	return $args;
+}
+
+function starter_blog_post(): ?\WP_Post {
+	$post = get_page_by_path( STARTER_POST_SLUG, OBJECT, array( 'post' ) );
+	return $post instanceof \WP_Post && 'publish' === $post->post_status ? $post : null;
+}
+
+function author_sitemap( array $args ): array {
+	// Author archives show blog posts. Tour authors alone do not need an archive entry.
+	$args['has_published_posts'] = array( 'post' );
+	$starter = starter_blog_post();
+	if ( $starter && 1 === (int) count_user_posts( (int) $starter->post_author, 'post', true ) ) {
+		$excluded = ids( $args['exclude'] ?? array() );
+		$excluded[] = (int) $starter->post_author;
+		$args['exclude'] = array_unique( $excluded );
+	}
 	return $args;
 }
 
@@ -100,7 +157,7 @@ function yoast_sitemap_entry( $entry, $type, $object ) {
 	if ( $object instanceof \WP_Term && in_array( $object->taxonomy, array( DESTINATION, EXPERIENCE ), true ) && ! hub_ready( $object ) ) {
 		return false;
 	}
-	if ( $object instanceof \WP_Post && 'page' === $object->post_type && in_array( $object->post_name, array( PLANNER_SLUG, ENQUIRY_SLUG, 'thank-you' ), true ) ) {
+	if ( $object instanceof \WP_Post && in_array( $object->post_name, SITEMAP_POST_EXCLUSIONS[ $object->post_type ] ?? array(), true ) ) {
 		return false;
 	}
 	return $entry;

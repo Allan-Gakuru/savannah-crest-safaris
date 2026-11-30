@@ -13,6 +13,7 @@ class WP_Term {
 	public $taxonomy;
 	public $parent = 0;
 	public $description = 'Approved destination guidance.';
+	public $count = 0;
 
 	public function __construct( int $id, string $name, string $slug, string $taxonomy = 'scs_destination' ) {
 		$this->term_id  = $id;
@@ -28,6 +29,8 @@ class WP_Post {
 	public $post_name;
 	public $post_status;
 	public $post_password = '';
+	public $post_type = 'scs_safari';
+	public $post_author = 0;
 
 	public function __construct( int $id, string $title, string $slug, string $status ) {
 		$this->ID          = $id;
@@ -38,6 +41,13 @@ class WP_Post {
 }
 
 class WP_Error {}
+
+abstract class WP_Sitemaps_Provider {
+	protected $name = '';
+	protected $object_type = '';
+	abstract public function get_url_list( $page_num, $object_subtype = '' );
+	abstract public function get_max_num_pages( $object_subtype = '' );
+}
 
 function __( $value, $domain = '' ) {
 	return $value;
@@ -69,7 +79,11 @@ function get_term_meta( $id, $key ) {
 function sanitize_title_for_query( $value ) {
 	return strtolower( preg_replace( '/[^a-zA-Z0-9-]/', '', $value ) );
 }
-function get_page_by_path( $slug, $output, $type ) {
+function get_page_by_path( $slug, $output = OBJECT, $type = 'page' ) {
+	$sitemap_post = $GLOBALS['sitemap_test_posts'][ $slug ] ?? null;
+	if ( $sitemap_post && in_array( $sitemap_post->post_type, (array) $type, true ) ) {
+		return $sitemap_post;
+	}
 	if ( 'scs_safari' === $type && isset( $GLOBALS['planner_test_trips'][ $slug ] ) ) {
 		return $GLOBALS['planner_test_trips'][ $slug ];
 	}
@@ -85,6 +99,19 @@ function get_page_by_path( $slug, $output, $type ) {
 		return $post;
 	}
 	return null;
+}
+function get_post_type_archive_link( $type ) {
+	return 'scs_safari' === $type ? ( $GLOBALS['sitemap_test_catalogue'] ?? false ) : false;
+}
+function wp_register_sitemap_provider( $name, WP_Sitemaps_Provider $provider ) {
+	$GLOBALS['sitemap_test_providers'][ $name ] = $provider;
+	return true;
+}
+function get_the_category( $post_id ) {
+	return $GLOBALS['sitemap_test_categories'][ $post_id ] ?? array();
+}
+function count_user_posts( $user_id, $post_type, $public_only ) {
+	return $GLOBALS['sitemap_test_author_counts'][ $user_id ] ?? 0;
 }
 function add_action( ...$args ) {}
 function add_filter( ...$args ) {}
@@ -318,6 +345,42 @@ check( context_from_query( array( 'destination' => 'victoria-falls' ) )['id'], $
 check( SavannahCrest\Core\browse_term_url( $kruger_term, 'where', '/safaris/' ), '/destinations/south-africa/kruger-national-park/', 'Curated links resolve to their hierarchical guide' );
 check( SavannahCrest\Core\yoast_sitemap_hide_empty_terms( true, 'scs_destination' ), false, 'An unstocked curated destination is eligible for the sitemap' );
 check( SavannahCrest\Core\yoast_sitemap_entry( array( 'loc' => '/destinations/victoria-falls/' ), 'term', $falls ), array( 'loc' => '/destinations/victoria-falls/' ), 'Victoria Falls passes the published guide sitemap rule' );
+
+$GLOBALS['sitemap_test_catalogue'] = 'https://example.test/safaris/';
+SavannahCrest\Core\register_archive_sitemap();
+$archives = $GLOBALS['sitemap_test_providers']['archives'];
+check( $archives->get_max_num_pages(), 1, 'The catalogue sitemap is available in the index' );
+check( $archives->get_url_list( 1 ), array( array( 'loc' => 'https://example.test/safaris/' ) ), 'The sitemap lists the clean catalogue URL' );
+check( $archives->get_url_list( 2 ), array(), 'Catalogue pagination stays out of the sitemap' );
+$GLOBALS['sitemap_test_catalogue'] = false;
+check( $archives->get_max_num_pages(), 0, 'Skip the archive sitemap when its URL is unavailable' );
+
+$starter_post = new WP_Post( 301, 'Hello world!', 'hello-world', 'publish' );
+$starter_post->post_type = 'post';
+$starter_post->post_author = 5;
+$starter_page = new WP_Post( 302, 'Sample Page', 'sample-page', 'publish' );
+$starter_page->post_type = 'page';
+$sitemap_enquire = new WP_Post( 303, 'Enquire', 'enquire', 'publish' );
+$sitemap_enquire->post_type = 'page';
+$GLOBALS['sitemap_test_posts'] = array( 'hello-world' => $starter_post, 'sample-page' => $starter_page, 'enquire' => $sitemap_enquire );
+$excluded_posts = array( 'post__not_in' => array( 99 ) );
+check( SavannahCrest\Core\post_sitemap( $excluded_posts, 'post' )['post__not_in'], array( 99, 301 ), 'Exclude the starter post and retain existing exclusions' );
+check( SavannahCrest\Core\post_sitemap( array(), 'page' )['post__not_in'], array( 303, 302 ), 'Exclude the enquiry page and the starter page' );
+check( SavannahCrest\Core\post_sitemap( $excluded_posts, 'scs_safari' ), $excluded_posts, 'Published safari sitemap query is unaffected' );
+check( SavannahCrest\Core\yoast_sitemap_entry( array( 'loc' => '/sample-page/' ), 'post', $starter_page ), false, 'The alternate sitemap integration also excludes the starter page' );
+
+$starter_category = new WP_Term( 16, 'Uncategorized', 'uncategorized', 'category' );
+$starter_category->count = 1;
+$editorial_category = new WP_Term( 17, 'Field notes', 'field-notes', 'category' );
+$editorial_category->count = 2;
+$GLOBALS['sitemap_test_categories'][301] = array( $starter_category, $editorial_category );
+check( SavannahCrest\Core\term_sitemap( array( 'exclude' => array( 72 ) ), 'category' )['exclude'], array( 72, 16 ), 'Exclude categories containing only the starter post' );
+$GLOBALS['sitemap_test_author_counts'][5] = 1;
+check( SavannahCrest\Core\author_sitemap( array( 'exclude' => array( 6 ) ) ), array( 'exclude' => array( 6, 5 ), 'has_published_posts' => array( 'post' ) ), 'Exclude author archives containing only starter content' );
+$GLOBALS['sitemap_test_author_counts'][5] = 2;
+check( SavannahCrest\Core\author_sitemap( array() ), array( 'has_published_posts' => array( 'post' ) ), 'Include authors once they publish real blog content' );
+unset( $GLOBALS['sitemap_test_posts'] );
+
 $GLOBALS['curated_test_failed_post'] = 0;
 $GLOBALS['planner_test_trips'][ $okavango ]->post_status = 'publish';
 SavannahCrest\Core\provision_curated_destinations();
