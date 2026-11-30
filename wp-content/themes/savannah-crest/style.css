@@ -1,7 +1,7 @@
 /*
 Theme Name: Savannah Crest
 Description: WordPress block theme for Savannah Crest Safaris.
-Version: 0.3.10
+Version: 0.3.11
 Requires at least: 6.4
 Requires PHP: 7.4
 Text Domain: savannah-crest
@@ -165,20 +165,6 @@ a { text-underline-offset: .22em; overflow-wrap: anywhere; }
 	border-radius: 50%;
 }
 .scs-hero-dot[aria-current="true"]::before { background: currentColor; }
-.scs-hero-rotation::before {
-	content: '';
-	box-sizing: border-box;
-	inline-size: .6rem;
-	block-size: .7rem;
-	border-inline: 2px solid currentColor;
-}
-.scs-hero-rotation[data-paused]::before {
-	inline-size: 9px;
-	block-size: 12px;
-	border: 0;
-	background: currentColor;
-	clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
 @media (max-width: 760px) {
 	.scs-home-hero::before {
 		background:

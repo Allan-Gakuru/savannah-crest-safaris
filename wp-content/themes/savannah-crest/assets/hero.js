@@ -9,7 +9,6 @@
 	}
 
 	const dots = Array.from(controls.querySelectorAll('.scs-hero-dot'));
-	const rotation = controls.querySelector('[data-hero-rotation]');
 	const slides = [
 		media.querySelector('[data-active]'),
 		...Array.from(media.querySelectorAll('[data-hero-slide]'), (template) => template.content.firstElementChild.cloneNode(true))
@@ -61,33 +60,26 @@
 		}
 	}
 
-	function setPlaying(enabled) {
-		if (!enabled) {
-			++request;
-			cursor = active;
-		}
-		playing = enabled;
-		rotation.toggleAttribute('data-paused', !playing);
-		rotation.setAttribute('aria-label', playing ? rotation.dataset.pauseLabel : rotation.dataset.playLabel);
-		schedule();
+	function stopRotation() {
+		playing = false;
+		++request;
+		window.clearTimeout(timer);
 	}
 
 	dots.forEach((dot, index) => {
 		dot.addEventListener('click', () => {
-			setPlaying(false);
-			cursor = index;
+			stopRotation();
 			void show(index);
 		});
 	});
-	rotation.addEventListener('click', () => setPlaying(!playing));
 	hero.addEventListener('focusin', (event) => {
 		if (playing && event.target.matches(':focus-visible')) {
-			setPlaying(false);
+			stopRotation();
 		}
 	});
 	motion.addEventListener('change', (event) => {
 		if (event.matches) {
-			setPlaying(false);
+			stopRotation();
 		}
 	});
 	document.addEventListener('visibilitychange', schedule);
@@ -97,5 +89,5 @@
 	});
 	visibility.observe(media);
 	controls.hidden = false;
-	setPlaying(playing);
+	schedule();
 })();

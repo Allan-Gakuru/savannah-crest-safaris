@@ -55,11 +55,7 @@ $slides = array(
 		</div>
 		<!-- /wp:group -->
 		<!-- wp:html -->
-		<div class="scs-hero-controls" data-hero-controls role="group" aria-label="<?php esc_attr_e( 'Safari photo slideshow', 'savannah-crest' ); ?>" hidden>
-			<button type="button" class="scs-hero-rotation" data-hero-rotation
-				aria-label="<?php esc_attr_e( 'Pause photo slideshow', 'savannah-crest' ); ?>"
-				data-pause-label="<?php esc_attr_e( 'Pause photo slideshow', 'savannah-crest' ); ?>"
-				data-play-label="<?php esc_attr_e( 'Play photo slideshow', 'savannah-crest' ); ?>"></button>
+		<div class="scs-hero-controls" data-hero-controls role="group" aria-label="<?php esc_attr_e( 'Choose a safari photo to stop rotation', 'savannah-crest' ); ?>" hidden>
 			<button type="button" class="scs-hero-dot" aria-label="<?php esc_attr_e( 'Show the opening safari photo', 'savannah-crest' ); ?>" aria-current="true"></button>
 			<?php foreach ( $slides as $label ) : ?>
 				<button type="button" class="scs-hero-dot" aria-label="<?php echo esc_attr( $label ); ?>"></button>
