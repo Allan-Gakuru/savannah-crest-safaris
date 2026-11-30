@@ -6,7 +6,7 @@ namespace SavannahCrest\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.3.9';
+const VERSION = '0.3.10';
 
 require_once __DIR__ . '/inc/navigation.php';
 
@@ -20,6 +20,9 @@ add_action( 'after_setup_theme', static function (): void {
 add_action( 'wp_enqueue_scripts', static function (): void {
 	wp_enqueue_style( 'savannah-crest', get_stylesheet_uri(), array(), VERSION );
 	wp_enqueue_style( 'savannah-crest-navigation', get_theme_file_uri( 'assets/navigation.css' ), array( 'savannah-crest' ), VERSION );
+	if ( is_front_page() ) {
+		wp_enqueue_script( 'savannah-crest-hero', get_theme_file_uri( 'assets/hero.js' ), array(), VERSION, true );
+	}
 } );
 
 add_action( 'wp_head', static function (): void {
