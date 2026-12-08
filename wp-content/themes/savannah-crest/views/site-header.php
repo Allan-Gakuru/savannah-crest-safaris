@@ -6,10 +6,12 @@ defined( 'ABSPATH' ) || exit;
 <div class="scs-mega" data-scs-navigation>
 	<div class="scs-mega__utility">
 		<div class="scs-mega__shell scs-mega__utility-links">
-			<a href="<?php echo esc_url( CONTACT_PHONE_URL ); ?>">
-				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5c-1 0-2 1-2 2 0 8.8 7.2 16 16 16 1 0 2-1 2-2v-3l-5-2-2 2a11 11 0 0 1-6-6l2-2-2-5Z"/></svg>
-				<?php echo esc_html( CONTACT_PHONE ); ?>
-			</a>
+			<?php foreach ( CONTACT_PHONES as $number => $url ) : ?>
+				<a href="<?php echo esc_url( $url ); ?>">
+					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5c-1 0-2 1-2 2 0 8.8 7.2 16 16 16 1 0 2-1 2-2v-3l-5-2-2 2a11 11 0 0 1-6-6l2-2-2-5Z"/></svg>
+					<?php echo esc_html( $number ); ?>
+				</a>
+			<?php endforeach; ?>
 			<a href="<?php echo esc_url( 'mailto:' . CONTACT_EMAIL ); ?>">
 				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
 				<?php esc_html_e( 'Email us', 'savannah-crest' ); ?>

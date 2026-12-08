@@ -8,8 +8,7 @@ use function SavannahCrest\Theme\page_link;
 use function SavannahCrest\Theme\site_mark;
 use function SavannahCrest\Theme\menu_term_links;
 use const SavannahCrest\Theme\CONTACT_EMAIL;
-use const SavannahCrest\Theme\CONTACT_PHONE;
-use const SavannahCrest\Theme\CONTACT_PHONE_URL;
+use const SavannahCrest\Theme\CONTACT_PHONES;
 
 defined( 'ABSPATH' ) || exit;
 $catalogue = (string) get_post_type_archive_link( 'scs_safari' );
@@ -56,7 +55,9 @@ $policies = array_filter( array(
 				<?php if ( $enquiry ) : ?><a class="scs-footer-enquire" href="<?php echo esc_url( $enquiry ); ?>"><?php esc_html_e( 'Enquire', 'savannah-crest' ); ?></a><?php endif; ?>
 				<div class="scs-footer-contact">
 					<h2><?php esc_html_e( 'Get in touch', 'savannah-crest' ); ?></h2>
-					<a href="<?php echo esc_url( CONTACT_PHONE_URL ); ?>"><?php echo esc_html( CONTACT_PHONE ); ?></a>
+					<?php foreach ( CONTACT_PHONES as $number => $url ) : ?>
+						<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $number ); ?></a>
+					<?php endforeach; ?>
 					<a href="<?php echo esc_url( 'mailto:' . CONTACT_EMAIL ); ?>"><?php echo esc_html( CONTACT_EMAIL ); ?></a>
 				</div>
 			</div>

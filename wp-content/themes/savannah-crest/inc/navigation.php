@@ -5,8 +5,10 @@ use SavannahCrest\Core;
 
 defined( 'ABSPATH' ) || exit;
 
-const CONTACT_PHONE = '+254 723 464058';
-const CONTACT_PHONE_URL = 'tel:+254723464058';
+const CONTACT_PHONES = array(
+	'+254 723 464058' => 'tel:+254723464058',
+	'+254 722 839848' => 'tel:+254722839848',
+);
 const CONTACT_EMAIL = 'info@savannahcrestsafaris.com';
 
 add_action( 'init', static function (): void {
